@@ -7,6 +7,8 @@ public partial class MainForm : Form
 {
     private const int MaxTextLength = 500;
 
+    private readonly TranslationService _service = new TranslationService();
+
     public MainForm()
     {
         InitializeComponent();
@@ -20,9 +22,23 @@ public partial class MainForm : Form
         UpdateCharCount();
     }
 
-    private void btnTranslate_Click(object? sender, EventArgs e)
+    /// <summary>
+    /// async olduğu için çeviri beklenirken pencere donmaz (taşınabilir, yazı yazılabilir).
+    /// </summary>
+    private async void btnTranslate_Click(object? sender, EventArgs e)
     {
-        ShowStatus("Çeviri servisi henüz eklenmedi.", false);
+        var source = (Language)cmbSource.SelectedItem!;
+        var target = (Language)cmbTarget.SelectedItem!;
+
+        btnTranslate.Enabled = false;   // cevap gelene kadar ikinci kez basılmasın
+        txtResult.Clear();
+        ShowStatus($"Çevriliyor ({source.Name} → {target.Name})...", false);
+
+        string translation = await _service.TranslateAsync(txtSource.Text, source, target);
+        txtResult.Text = translation;
+        ShowStatus("Çeviri tamamlandı.", false);
+
+        btnTranslate.Enabled = true;
     }
 
     private void btnClear_Click(object? sender, EventArgs e)
