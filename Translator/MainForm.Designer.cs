@@ -40,6 +40,15 @@ partial class MainForm
         lblResultText = new Label();
         txtResult = new TextBox();
         lblStatus = new Label();
+        btnSwap = new Button();
+        grpHistory = new GroupBox();
+        lvHistory = new ListView();
+        colTime = new ColumnHeader();
+        colLanguages = new ColumnHeader();
+        colText = new ColumnHeader();
+        colTranslation = new ColumnHeader();
+        btnSaveHistory = new Button();
+        grpHistory.SuspendLayout();
         SuspendLayout();
         //
         // lblSource
@@ -157,12 +166,78 @@ partial class MainForm
         lblStatus.Text = "Hazır.";
         lblStatus.TextAlign = ContentAlignment.MiddleLeft;
         //
+        // btnSwap
+        //
+        btnSwap.Location = new Point(236, 11);
+        btnSwap.Name = "btnSwap";
+        btnSwap.Size = new Size(44, 25);
+        btnSwap.TabIndex = 12;
+        btnSwap.Text = "⇄";
+        btnSwap.UseVisualStyleBackColor = true;
+        btnSwap.Click += btnSwap_Click;
+        //
+        // grpHistory
+        //
+        grpHistory.Controls.Add(lvHistory);
+        grpHistory.Controls.Add(btnSaveHistory);
+        grpHistory.Location = new Point(514, 8);
+        grpHistory.Name = "grpHistory";
+        grpHistory.Size = new Size(374, 484);
+        grpHistory.TabIndex = 13;
+        grpHistory.TabStop = false;
+        grpHistory.Text = "Çeviri Geçmişi";
+        //
+        // lvHistory
+        //
+        lvHistory.Columns.AddRange(new ColumnHeader[] { colTime, colLanguages, colText, colTranslation });
+        lvHistory.FullRowSelect = true;
+        lvHistory.GridLines = true;
+        lvHistory.Location = new Point(10, 22);
+        lvHistory.MultiSelect = false;
+        lvHistory.Name = "lvHistory";
+        lvHistory.Size = new Size(354, 414);
+        lvHistory.TabIndex = 0;
+        lvHistory.UseCompatibleStateImageBehavior = false;
+        lvHistory.View = View.Details;
+        lvHistory.SelectedIndexChanged += lvHistory_SelectedIndexChanged;
+        //
+        // colTime
+        //
+        colTime.Text = "Saat";
+        colTime.Width = 45;
+        //
+        // colLanguages
+        //
+        colLanguages.Text = "Diller";
+        colLanguages.Width = 60;
+        //
+        // colText
+        //
+        colText.Text = "Metin";
+        colText.Width = 115;
+        //
+        // colTranslation
+        //
+        colTranslation.Text = "Çeviri";
+        colTranslation.Width = 115;
+        //
+        // btnSaveHistory
+        //
+        btnSaveHistory.Enabled = false;
+        btnSaveHistory.Location = new Point(10, 444);
+        btnSaveHistory.Name = "btnSaveHistory";
+        btnSaveHistory.Size = new Size(150, 30);
+        btnSaveHistory.TabIndex = 1;
+        btnSaveHistory.Text = "Geçmişi Kaydet...";
+        btnSaveHistory.UseVisualStyleBackColor = true;
+        btnSaveHistory.Click += btnSaveHistory_Click;
+        //
         // MainForm
         //
         AcceptButton = btnTranslate;
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(510, 504);
+        ClientSize = new Size(900, 504);
         Controls.Add(lblSource);
         Controls.Add(cmbSource);
         Controls.Add(lblTarget);
@@ -175,11 +250,14 @@ partial class MainForm
         Controls.Add(lblResultText);
         Controls.Add(txtResult);
         Controls.Add(lblStatus);
+        Controls.Add(btnSwap);
+        Controls.Add(grpHistory);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Çeviri Uygulaması";
+        grpHistory.ResumeLayout(false);
         ResumeLayout(false);
         PerformLayout();
     }
@@ -198,4 +276,12 @@ partial class MainForm
     private Label lblResultText;
     private TextBox txtResult;
     private Label lblStatus;
+    private Button btnSwap;
+    private GroupBox grpHistory;
+    private ListView lvHistory;
+    private ColumnHeader colTime;
+    private ColumnHeader colLanguages;
+    private ColumnHeader colText;
+    private ColumnHeader colTranslation;
+    private Button btnSaveHistory;
 }

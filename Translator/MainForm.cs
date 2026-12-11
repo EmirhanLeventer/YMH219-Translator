@@ -1,11 +1,14 @@
 namespace Translator;
 
 /// <summary>
-/// Ana pencere: dil seçimi, çevrilecek metin ve çeviri sonucu.
+/// Ana pencere: solda dil seçimi, çevrilecek metin ve çeviri; sağda çeviri geçmişi.
 /// </summary>
 public partial class MainForm : Form
 {
     private readonly TranslationService _service = new TranslationService();
+
+    // Bu oturumda yapılan başarılı çeviriler
+    private readonly List<TranslationRecord> _history = new List<TranslationRecord>();
 
     public MainForm()
     {
@@ -36,6 +39,7 @@ public partial class MainForm : Form
         {
             string translation = await _service.TranslateAsync(txtSource.Text, source, target);
             txtResult.Text = translation;
+            AddToHistory(new TranslationRecord(txtSource.Text.Trim(), translation, source, target));
             ShowStatus("Çeviri tamamlandı.", false);
         }
         catch (TranslationException ex)
@@ -56,6 +60,69 @@ public partial class MainForm : Form
         txtResult.Clear();
         txtSource.Focus();
         ShowStatus("Hazır.", false);
+    }
+
+    /// <summary>Kaynak ve hedef dili yer değiştirir; çeviri varsa onu yeni kaynak metin yapar.</summary>
+    private void btnSwap_Click(object? sender, EventArgs e)
+    {
+        int sourceIndex = cmbSource.SelectedIndex;
+        cmbSource.SelectedIndex = cmbTarget.SelectedIndex;
+        cmbTarget.SelectedIndex = sourceIndex;
+
+        if (txtResult.TextLength > 0)
+        {
+            txtSource.Text = txtResult.Text;
+            txtResult.Clear();
+        }
+    }
+
+    private void btnSaveHistory_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new SaveFileDialog();
+        dialog.Title = "Çeviri geçmişini kaydet";
+        dialog.Filter = "Metin dosyası (*.txt)|*.txt";
+        dialog.FileName = $"ceviri_gecmisi_{DateTime.Now:yyyyMMdd_HHmm}.txt";
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            HistoryFileWriter.Save(dialog.FileName, _history);
+            ShowStatus($"{_history.Count} çeviri kaydedildi: {dialog.FileName}", false);
+        }
+        catch (TranslationException ex)
+        {
+            ShowStatus("Hata: geçmiş kaydedilemedi.", true);
+            MessageBox.Show(this, ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    /// <summary>Geçmişten bir satır seçilince o çeviri tekrar ekrana getirilir.</summary>
+    private void lvHistory_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (lvHistory.SelectedItems.Count == 0)
+            return;
+
+        var record = (TranslationRecord)lvHistory.SelectedItems[0].Tag!;
+        cmbSource.SelectedItem = record.Source;
+        cmbTarget.SelectedItem = record.Target;
+        txtSource.Text = record.SourceText;
+        txtResult.Text = record.TranslatedText;
+    }
+
+    private void AddToHistory(TranslationRecord record)
+    {
+        _history.Add(record);
+
+        var item = new ListViewItem(record.Time.ToString("HH:mm"));
+        item.SubItems.Add($"{record.Source.Code} → {record.Target.Code}");
+        item.SubItems.Add(record.SourceText);
+        item.SubItems.Add(record.TranslatedText);
+        item.Tag = record;
+        lvHistory.Items.Add(item);
+        item.EnsureVisible();
+
+        btnSaveHistory.Enabled = true;
     }
 
     private void txtSource_TextChanged(object? sender, EventArgs e)
