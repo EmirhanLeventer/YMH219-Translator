@@ -17,6 +17,10 @@ public class MyMemoryResponse
 
     [JsonPropertyName("responseDetails")]
     public string? ResponseDetails { get; set; }
+
+    // Günlük ücretsiz kota bitince true geliyor
+    [JsonPropertyName("quotaFinished")]
+    public bool? QuotaFinished { get; set; }
 }
 
 public class MyMemoryData

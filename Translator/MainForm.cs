@@ -5,8 +5,6 @@ namespace Translator;
 /// </summary>
 public partial class MainForm : Form
 {
-    private const int MaxTextLength = 500;
-
     private readonly TranslationService _service = new TranslationService();
 
     public MainForm()
@@ -18,7 +16,7 @@ public partial class MainForm : Form
         cmbSource.SelectedIndex = 0;   // Türkçe
         cmbTarget.SelectedIndex = 1;   // İngilizce
 
-        txtSource.MaxLength = MaxTextLength;
+        txtSource.MaxLength = TranslationService.MaxTextLength;
         UpdateCharCount();
     }
 
@@ -34,11 +32,22 @@ public partial class MainForm : Form
         txtResult.Clear();
         ShowStatus($"Çevriliyor ({source.Name} → {target.Name})...", false);
 
-        string translation = await _service.TranslateAsync(txtSource.Text, source, target);
-        txtResult.Text = translation;
-        ShowStatus("Çeviri tamamlandı.", false);
-
-        btnTranslate.Enabled = true;
+        try
+        {
+            string translation = await _service.TranslateAsync(txtSource.Text, source, target);
+            txtResult.Text = translation;
+            ShowStatus("Çeviri tamamlandı.", false);
+        }
+        catch (TranslationException ex)
+        {
+            // Uygulama kapanmaz; ne olduğu kullanıcıya anlatılır
+            ShowStatus("Hata: " + ex.Message.Split('\n')[0], true);
+            MessageBox.Show(this, ex.Message, "Çeviri yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            btnTranslate.Enabled = true;
+        }
     }
 
     private void btnClear_Click(object? sender, EventArgs e)
@@ -56,7 +65,7 @@ public partial class MainForm : Form
 
     private void UpdateCharCount()
     {
-        lblCharCount.Text = $"{txtSource.TextLength} / {MaxTextLength}";
+        lblCharCount.Text = $"{txtSource.TextLength} / {TranslationService.MaxTextLength}";
     }
 
     private void ShowStatus(string text, bool isError)
