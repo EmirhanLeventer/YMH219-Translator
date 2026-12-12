@@ -11,6 +11,9 @@ public partial class MainForm : Form
     // Bu oturumda yapılan başarılı çeviriler
     private readonly List<TranslationRecord> _history = new List<TranslationRecord>();
 
+    // Ekrandaki çevirinin dili (sonradan hedef dil kutusu değiştirilse bile doğru sesle okunsun diye)
+    private Language? _resultLanguage;
+
     public MainForm()
     {
         InitializeComponent();
@@ -35,13 +38,14 @@ public partial class MainForm : Form
         var target = (Language)cmbTarget.SelectedItem!;
 
         btnTranslate.Enabled = false;   // cevap gelene kadar ikinci kez basılmasın
-        txtResult.Clear();
+        ClearResult();
         ShowStatus($"Çevriliyor ({source.Name} → {target.Name})...", false);
 
         try
         {
             string translation = await _service.TranslateAsync(txtSource.Text, source, target);
             txtResult.Text = translation;
+            _resultLanguage = target;
             AddToHistory(new TranslationRecord(txtSource.Text.Trim(), translation, source, target));
             ShowStatus("Çeviri tamamlandı.", false);
         }
@@ -57,20 +61,19 @@ public partial class MainForm : Form
         }
     }
 
-    /// <summary>Çeviriyi hedef dildeki bir sesle okur.</summary>
+    /// <summary>Ekrandaki çeviriyi, çevirinin dilindeki bir sesle okur.</summary>
     private void btnSpeak_Click(object? sender, EventArgs e)
     {
-        if (txtResult.TextLength == 0)
+        if (txtResult.TextLength == 0 || _resultLanguage == null)
         {
             ShowStatus("Okunacak bir çeviri yok. Önce çeviri yapın.", true);
             return;
         }
 
-        var target = (Language)cmbTarget.SelectedItem!;
         try
         {
-            _speech.Speak(txtResult.Text, target);
-            ShowStatus($"Sesli okunuyor ({target.Name})...", false);
+            _speech.Speak(txtResult.Text, _resultLanguage);
+            ShowStatus($"Sesli okunuyor ({_resultLanguage.Name})...", false);
         }
         catch (TranslationException ex)
         {
@@ -83,7 +86,7 @@ public partial class MainForm : Form
     {
         _speech.Stop();
         txtSource.Clear();
-        txtResult.Clear();
+        ClearResult();
         txtSource.Focus();
         ShowStatus("Hazır.", false);
     }
@@ -98,7 +101,7 @@ public partial class MainForm : Form
         if (txtResult.TextLength > 0)
         {
             txtSource.Text = txtResult.Text;
-            txtResult.Clear();
+            ClearResult();
         }
     }
 
@@ -134,6 +137,7 @@ public partial class MainForm : Form
         cmbTarget.SelectedItem = record.Target;
         txtSource.Text = record.SourceText;
         txtResult.Text = record.TranslatedText;
+        _resultLanguage = record.Target;
     }
 
     private void AddToHistory(TranslationRecord record)
@@ -144,11 +148,18 @@ public partial class MainForm : Form
         item.SubItems.Add($"{record.Source.Code} → {record.Target.Code}");
         item.SubItems.Add(record.SourceText);
         item.SubItems.Add(record.TranslatedText);
+        item.ToolTipText = record.SourceText + "\n→ " + record.TranslatedText;   // uzun metinler sütuna sığmıyor
         item.Tag = record;
         lvHistory.Items.Add(item);
         item.EnsureVisible();
 
         btnSaveHistory.Enabled = true;
+    }
+
+    private void ClearResult()
+    {
+        txtResult.Clear();
+        _resultLanguage = null;
     }
 
     private void txtSource_TextChanged(object? sender, EventArgs e)

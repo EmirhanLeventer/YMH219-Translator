@@ -196,6 +196,7 @@ partial class MainForm
         lvHistory.Location = new Point(10, 22);
         lvHistory.MultiSelect = false;
         lvHistory.Name = "lvHistory";
+        lvHistory.ShowItemToolTips = true;
         lvHistory.Size = new Size(354, 414);
         lvHistory.TabIndex = 0;
         lvHistory.UseCompatibleStateImageBehavior = false;
