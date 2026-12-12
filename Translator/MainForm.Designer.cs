@@ -48,6 +48,7 @@ partial class MainForm
         colText = new ColumnHeader();
         colTranslation = new ColumnHeader();
         btnSaveHistory = new Button();
+        btnSpeak = new Button();
         grpHistory.SuspendLayout();
         SuspendLayout();
         //
@@ -232,6 +233,16 @@ partial class MainForm
         btnSaveHistory.UseVisualStyleBackColor = true;
         btnSaveHistory.Click += btnSaveHistory_Click;
         //
+        // btnSpeak
+        //
+        btnSpeak.Location = new Point(388, 283);
+        btnSpeak.Name = "btnSpeak";
+        btnSpeak.Size = new Size(110, 25);
+        btnSpeak.TabIndex = 14;
+        btnSpeak.Text = "Sesli Oku";
+        btnSpeak.UseVisualStyleBackColor = true;
+        btnSpeak.Click += btnSpeak_Click;
+        //
         // MainForm
         //
         AcceptButton = btnTranslate;
@@ -252,6 +263,7 @@ partial class MainForm
         Controls.Add(lblStatus);
         Controls.Add(btnSwap);
         Controls.Add(grpHistory);
+        Controls.Add(btnSpeak);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         Name = "MainForm";
@@ -284,4 +296,5 @@ partial class MainForm
     private ColumnHeader colText;
     private ColumnHeader colTranslation;
     private Button btnSaveHistory;
+    private Button btnSpeak;
 }

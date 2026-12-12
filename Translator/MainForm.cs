@@ -6,6 +6,7 @@ namespace Translator;
 public partial class MainForm : Form
 {
     private readonly TranslationService _service = new TranslationService();
+    private readonly SpeechService _speech = new SpeechService();
 
     // Bu oturumda yapılan başarılı çeviriler
     private readonly List<TranslationRecord> _history = new List<TranslationRecord>();
@@ -21,6 +22,8 @@ public partial class MainForm : Form
 
         txtSource.MaxLength = TranslationService.MaxTextLength;
         UpdateCharCount();
+
+        FormClosed += (s, e) => _speech.Dispose();
     }
 
     /// <summary>
@@ -54,8 +57,31 @@ public partial class MainForm : Form
         }
     }
 
+    /// <summary>Çeviriyi hedef dildeki bir sesle okur.</summary>
+    private void btnSpeak_Click(object? sender, EventArgs e)
+    {
+        if (txtResult.TextLength == 0)
+        {
+            ShowStatus("Okunacak bir çeviri yok. Önce çeviri yapın.", true);
+            return;
+        }
+
+        var target = (Language)cmbTarget.SelectedItem!;
+        try
+        {
+            _speech.Speak(txtResult.Text, target);
+            ShowStatus($"Sesli okunuyor ({target.Name})...", false);
+        }
+        catch (TranslationException ex)
+        {
+            ShowStatus("Hata: " + ex.Message.Split('\n')[0], true);
+            MessageBox.Show(this, ex.Message, "Sesli okuma yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     private void btnClear_Click(object? sender, EventArgs e)
     {
+        _speech.Stop();
         txtSource.Clear();
         txtResult.Clear();
         txtSource.Focus();
